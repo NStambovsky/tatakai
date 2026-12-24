@@ -1,0 +1,25 @@
+name: Verify Crosscamp cloud source
+on:
+  push:
+    branches: [codex/cloud-deployments]
+  pull_request:
+permissions:
+  contents: read
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v6
+      - uses: actions/setup-node@v6
+        with:
+          node-version: '24'
+      - run: npm ci --ignore-scripts
+      - run: npm test
+      - name: Assemble static bundle
+        run: |
+          mkdir -p dist
+          cp index.html app.js engine.js extreme.js linear.js style.css icon.svg extreme-rules.html dist/
+      - uses: actions/upload-artifact@v4
+        with:
+          name: crosscamp-static-build
+          path: dist/
